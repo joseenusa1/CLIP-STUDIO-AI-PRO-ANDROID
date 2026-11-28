@@ -1,12 +1,12 @@
 package com.clipstudio.aipro
 
 import android.os.Bundle
-import android.content.Intent
 import android.net.Uri
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
@@ -16,7 +16,7 @@ class MainActivity : AppCompatActivity() {
 
     private val videoPicker =
         registerForActivityResult(
-            androidx.activity.result.contract.ActivityResultContracts.GetContent()
+            ActivityResultContracts.GetContent()
         ) { uri ->
             if (uri != null) {
                 videoUri = uri
@@ -36,7 +36,7 @@ class MainActivity : AppCompatActivity() {
         title.textSize = 28f
 
         status = TextView(this)
-        status.text = "Bienvenido. Selecciona un video."
+        status.text = "Selecciona un video para comenzar."
         status.textSize = 18f
 
         val selectButton = Button(this)
@@ -46,18 +46,13 @@ class MainActivity : AppCompatActivity() {
         }
 
         val createButton = Button(this)
-        createButton.text = "CREAR CLIPS CON IA"
+        createButton.text = "CREAR CLIPS"
         createButton.setOnClickListener {
-            if (videoUri == null) {
-                Toast.makeText(
-                    this,
-                    "Primero selecciona un video",
-                    Toast.LENGTH_SHORT
-                ).show()
-            } else {
-                status.text =
-                    "Video preparado. El análisis automático se incorporará en la siguiente etapa."
-            }
+            Toast.makeText(
+                this,
+                "Próximamente: análisis automático con IA",
+                Toast.LENGTH_LONG
+            ).show()
         }
 
         layout.addView(title)
