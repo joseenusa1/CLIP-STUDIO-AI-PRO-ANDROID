@@ -1,3 +1,4 @@
+
 package com.clipstudio.aipro
 
 import android.os.Bundle
@@ -13,6 +14,7 @@ class MainActivity : AppCompatActivity() {
 
     private var videoUri: Uri? = null
     private lateinit var status: TextView
+    private lateinit var processor: VideoProcessor
 
     private val videoPicker =
         registerForActivityResult(
@@ -26,6 +28,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        processor = VideoProcessor(this)
 
         val layout = LinearLayout(this)
         layout.orientation = LinearLayout.VERTICAL
@@ -41,18 +45,40 @@ class MainActivity : AppCompatActivity() {
 
         val selectButton = Button(this)
         selectButton.text = "SELECCIONAR VIDEO"
+
         selectButton.setOnClickListener {
             videoPicker.launch("video/*")
         }
 
         val createButton = Button(this)
-        createButton.text = "CREAR CLIPS"
+        createButton.text = "ANALIZAR VIDEO"
+
         createButton.setOnClickListener {
-            Toast.makeText(
-                this,
-                "Próximamente: análisis automático con IA",
-                Toast.LENGTH_LONG
-            ).show()
+            val selectedVideo = videoUri
+
+            if (selectedVideo == null) {
+                Toast.makeText(
+                    this,
+                    "Primero selecciona un video",
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else {
+                Thread {
+                    val duration =
+                        processor.getVideoDuration(selectedVideo)
+
+                    runOnUiThread {
+                        if (duration > 0) {
+                            val seconds = duration / 1000
+                            status.text =
+                                "Video listo. Duración: ${seconds} segundos"
+                        } else {
+                            status.text =
+                                "No se pudo leer la duración del video"
+                        }
+                    }
+                }.start()
+            }
         }
 
         layout.addView(title)
