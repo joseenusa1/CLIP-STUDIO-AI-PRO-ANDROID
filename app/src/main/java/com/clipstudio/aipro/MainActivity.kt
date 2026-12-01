@@ -4,32 +4,19 @@ package com.clipstudio.aipro
 import android.os.Bundle
 import android.net.Uri
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
 
-    private var videoUri: Uri? = null
     private lateinit var status: TextView
-    private lateinit var processor: VideoProcessor
-
-    private val videoPicker =
-        registerForActivityResult(
-            ActivityResultContracts.GetContent()
-        ) { uri ->
-            if (uri != null) {
-                videoUri = uri
-                status.text = "Video seleccionado correctamente"
-            }
-        }
+    private lateinit var liveLink: EditText
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        processor = VideoProcessor(this)
 
         val layout = LinearLayout(this)
         layout.orientation = LinearLayout.VERTICAL
@@ -37,54 +24,51 @@ class MainActivity : AppCompatActivity() {
 
         val title = TextView(this)
         title.text = "CLIP STUDIO AI PRO"
-        title.textSize = 28f
+        title.textSize = 26f
+
+        liveLink = EditText(this)
+        liveLink.hint = "Pega aquí el enlace de YouTube Live"
 
         status = TextView(this)
-        status.text = "Selecciona un video para comenzar."
-        status.textSize = 18f
+        status.text = "Listo para recibir una transmisión."
+        status.textSize = 17f
 
-        val selectButton = Button(this)
-        selectButton.text = "SELECCIONAR VIDEO"
+        val analyzeButton = Button(this)
+        analyzeButton.text = "ANALIZAR TRANSMISIÓN EN VIVO"
 
-        selectButton.setOnClickListener {
-            videoPicker.launch("video/*")
-        }
+        analyzeButton.setOnClickListener {
+            val url = liveLink.text.toString().trim()
 
-        val createButton = Button(this)
-        createButton.text = "ANALIZAR VIDEO"
+            val uri = Uri.parse(url)
+            val host = uri.host?.lowercase() ?: ""
 
-        createButton.setOnClickListener {
-            val selectedVideo = videoUri
+            val validHost =
+                host == "youtube.com" ||
+                host.endsWith(".youtube.com") ||
+                host == "youtu.be"
 
-            if (selectedVideo == null) {
+            if (!url.startsWith("https://") ||
+                !validHost ||
+                (uri.path?.contains("live") != true &&
+                 uri.path != "/watch" &&
+                 host != "youtu.be")) {
+
                 Toast.makeText(
                     this,
-                    "Primero selecciona un video",
-                    Toast.LENGTH_SHORT
+                    "Introduce un enlace válido de YouTube Live",
+                    Toast.LENGTH_LONG
                 ).show()
-            } else {
-                Thread {
-                    val duration =
-                        processor.getVideoDuration(selectedVideo)
 
-                    runOnUiThread {
-                        if (duration > 0) {
-                            val seconds = duration / 1000
-                            status.text =
-                                "Video listo. Duración: ${seconds} segundos"
-                        } else {
-                            status.text =
-                                "No se pudo leer la duración del video"
-                        }
-                    }
-                }.start()
+            } else {
+                status.text =
+                    "Enlace recibido. Preparando conexión de análisis..."
             }
         }
 
         layout.addView(title)
+        layout.addView(liveLink)
+        layout.addView(analyzeButton)
         layout.addView(status)
-        layout.addView(selectButton)
-        layout.addView(createButton)
 
         setContentView(layout)
     }
