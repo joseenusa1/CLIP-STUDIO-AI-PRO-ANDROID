@@ -1,9 +1,10 @@
-
 name: CLIP STUDIO AI PRO - APK
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -21,14 +22,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Configurar Gradle
+      - name: Instalar y configurar Gradle
         uses: gradle/actions/setup-gradle@v4
-
-      - name: Dar permisos a Gradle
-        run: chmod +x gradlew
+        with:
+          gradle-version: '8.9'
 
       - name: Compilar APK
-        run: ./gradlew assembleDebug
+        run: gradle assembleDebug
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
